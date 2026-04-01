@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudySwap — Student Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07080d;--surface:#0f1018;--surface2:#161720;--surface3:#1e1f2e;
+  --border:#252638;--border2:#2e3050;
+  --accent:#ff6b35;--accent2:#6c63ff;--accent3:#00d4aa;--accent4:#ffbe0b;
+  --text:#eeeef5;--muted:#6b6d8a;--muted2:#9192aa;
+  --danger:#ff4757;--success:#2ed573;
+  --grad1:linear-gradient(135deg,#ff6b35,#ff4757);
+  --grad2:linear-gradient(135deg,#6c63ff,#a855f7);
+  --grad3:linear-gradient(135deg,#00d4aa,#0099ff);
+  --card-r:20px;--r:12px;
+  --shadow:0 8px 32px rgba(0,0,0,0.4);
+  --shadow-lg:0 24px 64px rgba(0,0,0,0.6);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:68px;
+  background:rgba(7,8,13,0.92);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:.6rem;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.35rem;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;letter-spacing:-0.5px;
+}
+.nav-logo-icon{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--grad1);display:grid;place-items:center;font-size:1rem;
+  flex-shrink:0;
+}
+.nav-center{display:flex;gap:.25rem;align-items:center}
+.nav-btn{
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.85rem;font-weight:600;
+  padding:.45rem 1rem;border-radius:100px;cursor:pointer;transition:all .2s;
+  border:none;background:transparent;color:var(--muted2);text-decoration:none;
+}
+.nav-btn:hover{color:var(--text);background:var(--surface2)}
+.nav-btn.active{color:var(--text);background:var(--surface3)}
+.nav-right{display:flex;gap:.5rem;align-items:center}
+.nav-pill{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.4rem .9rem;border-radius:100px;font-size:.82rem;font-weight:600;
+  cursor:pointer;border:1px solid var(--border2);background:var(--surface2);color:var(--text);
+  transition:all .2s;
+}
+.nav-pill:hover{border-color:var(--accent2);color:var(--accent2)}
+.nav-pill.cta{background:var(--grad1);border:none;color:#fff}
+.nav-pill.cta:hover{opacity:.9;transform:translateY(-1px)}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.7rem 1.5rem;border-radius:100px;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.9rem;font-weight:700;cursor:pointer;transition:all .22s;
+  text-decoration:none;border:none;
+}
+.btn-primary{background:var(--grad1);color:#fff}
+.btn-primary:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,107,53,.3)}
+.btn-secondary{background:var(--surface3);color:var(--text);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--border2);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn-outline:hover{background:var(--accent);color:#fff}
+.btn-ghost{background:transparent;color:var(--muted2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-danger{background:rgba(255,71,87,.1);color:var(--danger);border:1px solid rgba(255,71,87,.25)}
+.btn-danger:hover{background:rgba(255,71,87,.2)}
+.btn-green{background:rgba(0,212,170,.1);color:var(--accent3);border:1px solid rgba(0,212,170,.25)}
+.btn-green:hover{background:rgba(0,212,170,.2)}
+.btn-sm{padding:.4rem 1rem;font-size:.8rem}
+.btn-full{width:100%}
+
+/* ── FORMS ── */
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+label{font-size:.8rem;font-weight:600;color:var(--muted2);letter-spacing:.4px;text-transform:uppercase}
+input,textarea,select{
+  background:var(--surface3);border:1.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.92rem;padding:.75rem 1rem;transition:border-color .2s,box-shadow .2s;
+  outline:none;width:100%;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--accent2);
+  box-shadow:0 0 0 4px rgba(108,99,255,.12);
+}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+textarea{resize:vertical;min-height:85px}
+select option{background:var(--surface2)}
+
+/* ── ALERTS ── */
+.alert{padding:.85rem 1.1rem;border-radius:var(--r);font-size:.875rem;font-weight:500;margin-top:.6rem}
+.alert-error{background:rgba(255,71,87,.08);color:#ff8090;border:1px solid rgba(255,71,87,.2)}
+.alert-success{background:rgba(0,212,170,.08);color:var(--accent3);border:1px solid rgba(0,212,170,.2)}
+.alert-info{background:rgba(108,99,255,.08);color:#a099ff;border:1px solid rgba(108,99,255,.2)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .75rem;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:.3px}
+.badge-orange{background:rgba(255,107,53,.12);color:var(--accent)}
+.badge-purple{background:rgba(108,99,255,.12);color:#a099ff}
+.badge-teal{background:rgba(0,212,170,.12);color:var(--accent3)}
+.badge-yellow{background:rgba(255,190,11,.12);color:var(--accent4)}
+.badge-red{background:rgba(255,71,87,.12);color:var(--danger)}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--r);padding:.9rem 1.3rem;
+  font-size:.875rem;font-weight:500;
+  display:flex;align-items:center;gap:.65rem;
+  box-shadow:var(--shadow-lg);
+  transform:translateY(100px) scale(.95);opacity:0;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  max-width:320px;
+}
+.toast.show{transform:translateY(0) scale(1);opacity:1}
+.toast-icon{font-size:1.1rem}
+
+/* ── MODAL ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.8);backdrop-filter:blur(8px);
+  z-index:500;place-items:center;padding:1rem;
+}
+.modal-overlay.open{display:grid}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:24px;padding:0;width:min(580px,95vw);
+  max-height:90vh;overflow-y:auto;
+  animation:modalIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(24px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-img{height:220px;object-fit:cover;width:100%;border-radius:24px 24px 0 0}
+.modal-img-placeholder{height:220px;display:grid;place-items:center;font-size:5rem;border-radius:24px 24px 0 0}
+.modal-body{padding:1.75rem}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+.modal-title-block{}
+.modal-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.3rem;line-height:1.2}
+.modal-price-big{font-size:2rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.modal-close{background:var(--surface3);border:1px solid var(--border2);color:var(--muted2);font-size:1.1rem;cursor:pointer;border-radius:100px;width:36px;height:36px;display:grid;place-items:center;flex-shrink:0;transition:all .2s}
+.modal-close:hover{color:var(--text);background:var(--border2)}
+.modal-desc{color:var(--muted2);font-size:.92rem;line-height:1.75;margin-bottom:1.25rem}
+.modal-meta{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.seller-card{
+  display:flex;align-items:center;gap:.75rem;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--r);padding:.9rem 1.1rem;margin-bottom:1.25rem;
+}
+.seller-avatar-lg{
+  width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;font-size:.9rem;font-weight:800;
+  color:var(--bg);flex-shrink:0;
+}
+.seller-info-name{font-weight:700;font-size:.95rem}
+.seller-info-meta{font-size:.78rem;color:var(--muted2)}
+.modal-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+.modal-actions .btn{flex:1;min-width:120px}
+
+/* ════════════════════════════════════
+   HOME PAGE
+════════════════════════════════════ */
+/* HERO */
+.hero-section{
+  position:relative;overflow:hidden;
+  padding:5rem 0 4rem;
+}
+.hero-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 60% at 70% 30%,rgba(108,99,255,.12) 0%,transparent 60%),
+             radial-gradient(ellipse 50% 40% at 20% 80%,rgba(255,107,53,.08) 0%,transparent 50%);
+}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:.6rem;
+  background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.25);
+  border-radius:100px;padding:.35rem .9rem;font-size:.78rem;font-weight:700;
+  color:#a099ff;letter-spacing:.5px;text-transform:uppercase;margin-bottom:1.5rem;
+}
+.hero-eyebrow span{width:6px;height:6px;border-radius:50%;background:#a099ff;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero-h1{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:clamp(2.5rem,5vw,4.2rem);font-weight:800;
+  line-height:1.05;letter-spacing:-2px;margin-bottom:1.25rem;
+}
+.hero-h1 .grad{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.05rem;color:var(--muted2);max-width:480px;line-height:1.75;margin-bottom:2rem}
+.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:2.5rem}
+.hero-trust{display:flex;align-items:center;gap:1rem}
+.trust-avatars{display:flex}
+.trust-avatars span{
+  width:32px;height:32px;border-radius:50%;border:2px solid var(--bg);
+  display:grid;place-items:center;font-size:.65rem;font-weight:700;
+  margin-left:-8px;color:var(--bg);
+}
+.trust-avatars span:first-child{margin-left:0}
+.trust-text{font-size:.82rem;color:var(--muted2)}
+.trust-text strong{color:var(--text)}
+
+/* FLOATING CARDS on hero right */
+.hero-visual{position:relative;height:420px}
+.float-card{
+  position:absolute;background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--card-r);padding:1.1rem 1.25rem;
+  box-shadow:var(--shadow-lg);
+}
+.float-card-main{
+  top:10%;left:5%;right:5%;
+  background:linear-gradient(135deg,var(--surface2),var(--surface3));
+}
+.float-card-stat{
+  bottom:5%;right:8%;
+  background:rgba(108,99,255,.15);border-color:rgba(108,99,255,.3);
+  display:flex;align-items:center;gap:.75rem;
+}
+.float-card-live{
+  top:5%;right:0;
+  background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.3);
+  font-size:.8rem;font-weight:600;color:var(--accent3);
+  display:flex;align-items:center;gap:.5rem;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);animation:pulse 1.5s infinite}
+.mini-product-img{width:100%;height:140px;border-radius:12px;object-fit:cover;margin-bottom:.9rem}
+.mini-product-img-ph{width:100%;height:140px;border-radius:12px;display:grid;place-items:center;font-size:3.5rem;margin-bottom:.9rem}
+.mini-card-title{font-weight:700;font-size:.95rem;margin-bottom:.25rem}
+.mini-card-price{font-size:1.1rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-icon-big{font-size:1.5rem}
+.stat-val{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.3rem;font-weight:800}
+.stat-lbl{font-size:.72rem;color:var(--muted2);font-weight:500}
+
+/* STATS STRIP */
+.stats-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--border);border-radius:20px;overflow:hidden;
+  margin:3rem 0;
+}
+@media(max-width:700px){.stats-strip{grid-template-columns:repeat(2,1fr)}}
+.stat-cell{
+  background:var(--surface);padding:1.75rem;text-align:center;
+  transition:background .2s;
+}
+.stat-cell:hover{background:var(--surface2)}
+.stat-cell-num{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:2.2rem;font-weight:800;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:.3rem;
+}
+.stat-cell-label{font-size:.82rem;color:var(--muted2);font-weight:500}
+
+/* CATEGORY CHIPS */
+.cat-row{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.75rem}
+.cat-chip{
+  display:flex;align-items:center;gap:.4rem;
+  padding:.45rem 1rem;border-radius:100px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  font-size:.82rem;font-weight:600;color:var(--muted2);cursor:pointer;
+  transition:all .2s;
+}
+.cat-chip:hover,.cat-chip.active{border-color:var(--accent2);color:var(--text);background:rgba(108,99,255,.1)}
+.cat-chip.active{color:#a099ff}
+
+/* SEARCH BAR */
+.search-bar-wrap{
+  display:flex;gap:.75rem;margin-bottom:1.75rem;flex-wrap:wrap;
+}
+.search-field{
+  flex:1;min-width:220px;position:relative;
+}
+.search-field input{padding-left:3rem;background:var(--surface2)}
+.search-ico{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:.95rem;color:var(--muted)}
+.search-bar-wrap select{width:auto;min-width:150px;background:var(--surface2)}
+
+/* SECTION HEADER */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem}
+.section-hdr h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:-.5px}
+.section-hdr h2 span{color:var(--muted2);font-weight:500;font-size:1rem;margin-left:.5rem}
+
+/* PRODUCT GRID */
+.products-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:1.25rem;
+}
+.p-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--card-r);overflow:hidden;
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+  display:flex;flex-direction:column;cursor:pointer;
+  position:relative;
+}
+.p-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(108,99,255,.5);
+  box-shadow:0 24px 48px rgba(0,0,0,.5),0 0 0 1px rgba(108,99,255,.2);
+}
+.p-card-img{
+  width:100%;height:180px;object-fit:cover;
+  transition:transform .35s;display:block;
+}
+.p-card:hover .p-card-img{transform:scale(1.04)}
+.p-card-img-ph{
+  width:100%;height:180px;
+  display:grid;place-items:center;font-size:4rem;
+}
+.p-card-wish{
+  position:absolute;top:.75rem;right:.75rem;
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.1);
+  display:grid;place-items:center;font-size:.95rem;cursor:pointer;
+  transition:all .2s;z-index:2;
+}
+.p-card-wish:hover,.p-card-wish.wished{background:rgba(255,71,87,.2);border-color:var(--danger)}
+.p-card-badge{
+  position:absolute;top:.75rem;left:.75rem;z-index:2;
+}
+.p-body{padding:1.1rem;flex:1;display:flex;flex-direction:column;gap:.45rem}
+.p-title{font-weight:700;font-size:.97rem;line-height:1.35;font-family:'Plus Jakarta Sans',sans-serif}
+.p-desc{font-size:.82rem;color:var(--muted2);flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p-seller{
+  display:flex;align-items:center;gap:.5rem;
+  font-size:.78rem;color:var(--muted2);
+}
+.seller-av{
+  width:22px;height:22px;border-radius:50%;
+  display:grid;place-items:center;font-size:.6rem;font-weight:800;color:var(--bg);
+  flex-shrink:0;
+}
+.p-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 1.1rem;border-top:1px solid var(--border);
+}
+.p-price{
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;font-weight:800;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.p-actions{padding:.75rem 1.1rem;display:flex;gap:.5rem;border-top:1px solid var(--border)}
+.p-actions .btn{flex:1;font-size:.78rem;padding:.45rem .6rem}
+
+/* EMPTY */
+.empty-state{
+  grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted2);
+}
+.empty-icon{font-size:4rem;margin-bottom:1rem;opacity:.5}
+.empty-state h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:.5rem}
+
+/* ADD PANEL */
+.add-panel{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--card-r);overflow:hidden;
+  position:sticky;top:80px;
+}
+.add-panel-header{
+  padding:1.5rem 1.5rem 0;
+  display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;
+}
+.add-panel-icon{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--grad1);display:grid;place-items:center;font-size:1.1rem;flex-shrink:0;
+}
+.add-panel-header h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.05rem;font-weight:800}
+.add-panel form,.add-form-inner{display:flex;flex-direction:column;gap:.85rem;padding:0 1.5rem 1.5rem}
+
+/* IMAGE UPLOAD */
+.img-upload-zone{
+  border:2px dashed var(--border2);border-radius:var(--r);
+  padding:1.5rem;text-align:center;cursor:pointer;
+  transition:all .2s;background:var(--surface2);
+}
+.img-upload-zone:hover{border-color:var(--accent2);background:rgba(108,99,255,.05)}
+.img-upload-zone input{display:none}
+.upload-preview{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.75rem;
+}
+.upload-preview img{width:100%;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
+
+/* MAIN LAYOUT */
+.home-layout{display:grid;grid-template-columns:320px 1fr;gap:2rem;align-items:start}
+@media(max-width:1000px){.home-layout{grid-template-columns:1fr}}
+
+/* ════════════════════════════════════
+   AUTH PAGES
+════════════════════════════════════ */
+.auth-wrap{
+  min-height:calc(100vh - 68px);display:grid;
+  grid-template-columns:1fr 1fr;
+}
+@media(max-width:800px){.auth-wrap{grid-template-columns:1fr}}
+.auth-left{
+  background:linear-gradient(145deg,#0d0e1a,#12132a);
+  padding:3rem;display:flex;flex-direction:column;justify-content:center;
+  position:relative;overflow:hidden;
+}
+@media(max-width:800px){.auth-left{display:none}}
+.auth-left::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(108,99,255,.18) 0%,transparent 65%);
+}
+.auth-left-content{position:relative;z-index:1}
+.auth-left h2{
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:2.5rem;font-weight:800;
+  line-height:1.1;letter-spacing:-1.5px;margin-bottom:1.25rem;
+}
+.auth-left h2 em{
+  background:var(--grad2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;font-style:normal;
+}
+.auth-left p{color:var(--muted2);font-size:1rem;line-height:1.7;margin-bottom:2rem}
+.auth-left-features{display:flex;flex-direction:column;gap:.85rem}
+.auth-feature{
+  display:flex;align-items:center;gap:.85rem;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  border-radius:14px;padding:.9rem 1.1rem;
+}
+.feat-icon{font-size:1.25rem;flex-shrink:0}
+.feat-text{font-size:.88rem;color:var(--muted2)}
+.feat-text strong{color:var(--text);display:block;font-size:.92rem;margin-bottom:.1rem}
+
+.auth-right{
+  background:var(--surface);display:flex;align-items:center;justify-content:center;
+  padding:3rem 2rem;
+}
+.auth-card{width:100%;max-width:420px}
+.auth-logo-sm{
+  display:flex;align-items:center;gap:.6rem;
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.4rem;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin-bottom:2rem;
+}
+.auth-logo-sm-icon{
+  width:32px;height:32px;border-radius:9px;
+  background:var(--grad1);display:grid;place-items:center;font-size:.9rem;flex-shrink:0;
+}
+.auth-h2{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.75rem;font-weight:800;letter-spacing:-.5px;margin-bottom:.35rem}
+.auth-sub{color:var(--muted2);font-size:.9rem;margin-bottom:2rem}
+.auth-form{display:flex;flex-direction:column;gap:1rem}
+.input-ico-wrap{position:relative}
+.input-ico-wrap input{padding-left:2.75rem}
+.input-ico{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.95rem}
+.toggle-pw{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;padding:0}
+.toggle-pw:hover{color:var(--text)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media(max-width:420px){.form-row{grid-template-columns:1fr}}
+.remember-row{display:flex;align-items:center;justify-content:space-between;font-size:.83rem}
+.remember-row label{display:flex;align-items:center;gap:.5rem;color:var(--muted2);cursor:pointer}
+.remember-row input[type=checkbox]{width:auto;accent-color:var(--accent2)}
+.auth-link{color:var(--accent2);text-decoration:none;font-weight:600;cursor:pointer}
+.auth-link:hover{text-decoration:underline}
+.divider{display:flex;align-items:center;gap:.75rem;color:var(--muted);font-size:.78rem;margin:.2rem 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border2)}
+.google-btn{
+  display:flex;align-items:center;justify-content:center;gap:.75rem;
+  width:100%;padding:.8rem;
+  background:var(--surface3);border:1.5px solid var(--border2);
+  border-radius:var(--r);color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.google-btn:hover{border-color:#4285F4;background:rgba(66,133,244,.08);transform:translateY(-1px)}
+.google-logo{width:20px;height:20px}
+.pw-strength{margin-top:.35rem}
+.str-bar{height:4px;border-radius:4px;background:var(--surface3);overflow:hidden}
+.str-fill{height:100%;width:0;border-radius:4px;transition:width .35s,background .35s}
+.str-lbl{font-size:.72rem;color:var(--muted2);margin-top:.25rem;text-align:right}
+.terms-row{display:flex;gap:.6rem;align-items:flex-start;font-size:.83rem;color:var(--muted2)}
+.terms-row input{width:auto;flex-shrink:0;margin-top:3px;accent-color:var(--accent2)}
+.auth-switch{text-align:center;margin-top:1.5rem;font-size:.87rem;color:var(--muted2)}
+
+/* ════════════════════════════════════
+   CONTACT / MESSAGES PAGE
+════════════════════════════════════ */
+.messages-layout{
+  display:grid;grid-template-columns:300px 1fr;
+  height:calc(100vh - 68px);
+}
+@media(max-width:800px){.messages-layout{grid-template-columns:1fr}}
+.msg-sidebar{
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.msg-sidebar-header{
+  padding:1.25rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.msg-sidebar-header h3{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1rem}
+.msg-list{flex:1;overflow-y:auto}
+.msg-thread{
+  display:flex;align-items:center;gap:.85rem;padding:1rem 1.25rem;
+  cursor:pointer;border-bottom:1px solid var(--border);
+  transition:background .15s;position:relative;
+}
+.msg-thread:hover,.msg-thread.active{background:var(--surface2)}
+.msg-thread.active{border-left:3px solid var(--accent2)}
+.thread-av{
+  width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;font-size:.85rem;font-weight:800;color:var(--bg);flex-shrink:0;
+}
+.thread-info{flex:1;min-width:0}
+.thread-name{font-weight:700;font-size:.875rem;margin-bottom:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread-preview{font-size:.78rem;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread-time{font-size:.72rem;color:var(--muted);position:absolute;top:.85rem;right:.9rem}
+.thread-unread{
+  position:absolute;bottom:.85rem;right:.9rem;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--accent2);color:#fff;font-size:.65rem;font-weight:700;
+  display:grid;place-items:center;
+}
+.msg-main{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+}
+.msg-main-header{
+  padding:1rem 1.5rem;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:1rem;
+}
+.msg-product-thumb{
+  width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;
+}
+.msg-product-thumb-ph{
+  width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:1.3rem;flex-shrink:0;border:1px solid var(--border);background:var(--surface2);
+}
+.msg-main-title{font-weight:700;font-size:.9rem}
+.msg-main-sub{font-size:.78rem;color:var(--muted2)}
+.msg-chat{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:.75rem}
+.msg-bubble-wrap{display:flex;gap:.6rem;align-items:flex-end}
+.msg-bubble-wrap.me{flex-direction:row-reverse}
+.bubble-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.6rem;font-weight:800;color:var(--bg);flex-shrink:0}
+.bubble{
+  max-width:68%;padding:.75rem 1rem;border-radius:16px;
+  font-size:.875rem;line-height:1.55;
+}
+.bubble.them{background:var(--surface2);border-bottom-left-radius:4px}
+.bubble.me{background:var(--accent2);color:#fff;border-bottom-right-radius:4px}
+.bubble-time{font-size:.68rem;color:var(--muted);margin-top:.2rem;text-align:right}
+.msg-input-area{
+  padding:1rem 1.25rem;background:var(--surface);border-top:1px solid var(--border);
+  display:flex;gap:.75rem;align-items:flex-end;
+}
+.msg-input-area textarea{min-height:44px;max-height:120px;border-radius:14px;padding:.65rem 1rem;font-size:.875rem}
+.msg-send-btn{
+  width:44px;height:44px;border-radius:50%;background:var(--grad2);
+  border:none;color:#fff;font-size:1rem;cursor:pointer;display:grid;place-items:center;
+  transition:all .2s;flex-shrink:0;
+}
+.msg-send-btn:hover{transform:scale(1.08)}
+.msg-empty{flex:1;display:grid;place-items:center;color:var(--muted2);text-align:center;padding:2rem}
+.msg-empty-icon{font-size:3rem;margin-bottom:1rem;opacity:.4}
+
+/* WISHLIST */
+.wishlist-count{
+  position:absolute;top:-4px;right:-4px;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--danger);color:#fff;font-size:.58rem;font-weight:800;
+  display:none;place-items:center;
+}
+.wishlist-count.show{display:grid}
+
+/* CONTAINER */
+.container{max-width:1280px;margin:0 auto;padding:0 1.75rem}
+.page-body{padding:2rem 0 5rem}
+
+/* FOOTER */
+footer{
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:3rem 0 2rem;margin-top:4rem;
+}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem}
+@media(max-width:800px){.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.footer-grid{grid-template-columns:1fr}}
+.footer-brand{}
+.footer-brand-name{
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.3rem;
+  background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.6rem;
+}
+.footer-brand p{font-size:.85rem;color:var(--muted2);line-height:1.65;max-width:260px}
+.footer-col h4{font-weight:700;font-size:.85rem;margin-bottom:.85rem;color:var(--text)}
+.footer-col a{display:block;font-size:.82rem;color:var(--muted2);text-decoration:none;margin-bottom:.55rem;cursor:pointer;transition:color .2s}
+.footer-col a:hover{color:var(--text)}
+.footer-bottom{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;
+  margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border);
+  font-size:.8rem;color:var(--muted2);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ NAV ══════════════ -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-icon">📚</div>
+    StudySwap
+  </div>
+  <div class="nav-center" id="nav-center">
+    <button class="nav-btn active" onclick="showPage('home')" id="nb-home">Marketplace</button>
+    <button class="nav-btn" onclick="showPage('messages')" id="nb-messages">💬 Messages</button>
+  </div>
+  <div class="nav-right" id="nav-right">
+    <div class="nav-pill" onclick="toggleWishlist()" style="position:relative">
+      ❤️ Wishlist
+      <div class="wishlist-count" id="wish-count">0</div>
+    </div>
+    <button class="nav-pill" onclick="showPage('login')">Log In</button>
+    <button class="nav-pill cta" onclick="showPage('signup')">Sign Up Free</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     HOME PAGE
+══════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow"><span></span>India's #1 Student Marketplace</div>
+          <h1 class="hero-h1">Buy &amp; Sell<br/>with <span class="grad">fellow students.</span></h1>
+          <p class="hero-sub">List your textbooks, gadgets, notes &amp; more. Get the best deals from students who understand your needs.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('prod-name').focus();document.getElementById('prod-name').scrollIntoView({behavior:'smooth'})">
+              + List a Product
+            </button>
+            <button class="btn btn-secondary" onclick="document.getElementById('main-listings').scrollIntoView({behavior:'smooth'})">
+              Browse Listings →
+            </button>
+          </div>
+          <div class="hero-trust">
+            <div class="trust-avatars">
+              <span style="background:#ff6b35">P</span>
+              <span style="background:#6c63ff">R</span>
+              <span style="background:#00d4aa">A</span>
+              <span style="background:#ffbe0b">S</span>
+            </div>
+            <div class="trust-text"><strong>2,400+ students</strong> already trading on StudySwap</div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="float-card float-card-main">
+            <div class="mini-product-img-ph" style="background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(255,107,53,.15))">📚</div>
+            <div class="mini-card-title">Engineering Physics — HC Verma</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.5rem">
+              <div class="mini-card-price">₹280</div>
+              <span class="badge badge-teal">Like New</span>
+            </div>
+          </div>
+          <div class="float-card float-card-stat">
+            <div class="stat-icon-big">📈</div>
+            <div>
+              <div class="stat-val" id="hero-stat-count">0</div>
+              <div class="stat-lbl">Active Listings</div>
+            </div>
+          </div>
+          <div class="float-card float-card-live">
+            <div class="live-dot"></div>
+            Live marketplace
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <div class="container">
+    <div class="stats-strip">
+      <div class="stat-cell"><div class="stat-cell-num" id="s-listings">0</div><div class="stat-cell-label">Total Listings</div></div>
+      <div class="stat-cell"><div class="stat-cell-num" id="s-sellers">0</div><div class="stat-cell-label">Student Sellers</div></div>
+      <div class="stat-cell"><div class="stat-cell-num" id="s-avg">—</div><div class="stat-cell-label">Avg. Price (₹)</div></div>
+      <div class="stat-cell"><div class="stat-cell-num" id="s-msgs">0</div><div class="stat-cell-label">Messages Sent</div></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="container page-body">
+    <div class="home-layout">
+
+      <!-- ADD PANEL -->
+      <aside>
+        <div class="add-panel">
+          <div class="add-panel-header">
+            <div class="add-panel-icon">✨</div>
+            <h2>List a Product</h2>
+          </div>
+          <div class="add-form-inner">
+            <div class="form-group">
+              <label>Product Name *</label>
+              <input type="text" id="prod-name" placeholder="e.g. Physics Textbook Vol. 2"/>
+            </div>
+            <div class="form-group">
+              <label>Description *</label>
+              <textarea id="prod-desc" placeholder="Condition, edition, any notes…"></textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+              <div class="form-group">
+                <label>Price (₹) *</label>
+                <input type="number" id="prod-price" placeholder="0" min="0"/>
+              </div>
+              <div class="form-group">
+                <label>Condition</label>
+                <select id="prod-condition">
+                  <option value="Like New">Like New</option>
+                  <option value="Good">Good</option>
+                  <option value="Fair">Fair</option>
+                  <option value="For Parts">For Parts</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Your Name *</label>
+              <input type="text" id="prod-seller" placeholder="e.g. Priya S."/>
+            </div>
+            <div class="form-group">
+              <label>Contact (WhatsApp / Email) *</label>
+              <input type="text" id="prod-contact" placeholder="9876543210 or you@email.com"/>
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="prod-category">
+                <option value="📚">📚 Books & Notes</option>
+                <option value="💻">💻 Electronics</option>
+                <option value="🎒">🎒 Bags & Stationery</option>
+                <option value="🧪">🧪 Lab Equipment</option>
+                <option value="🎮">🎮 Gaming</option>
+                <option value="👕">👕 Clothing</option>
+                <option value="🛋️">🛋️ Furniture</option>
+                <option value="📦">📦 Other</option>
+              </select>
+            </div>
+            <!-- Image Upload -->
+            <div class="form-group">
+              <label>Product Images</label>
+              <div class="img-upload-zone" onclick="document.getElementById('img-input').click()">
+                <input type="file" id="img-input" accept="image/*" multiple onchange="handleImgUpload(event)"/>
+                <div id="upload-hint">📷 Click to upload photos<br/><span style="font-size:.75rem;color:var(--muted)">Up to 3 images, max 2MB each</span></div>
+                <div class="upload-preview" id="upload-preview"></div>
+              </div>
+            </div>
+            <div id="form-alert"></div>
+            <button class="btn btn-primary btn-full" onclick="addProduct()">🚀 Post Listing</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- LISTINGS -->
+      <main id="main-listings">
+        <div class="section-hdr">
+          <h2>All Listings <span id="listing-count"></span></h2>
+          <button class="btn btn-ghost btn-sm" onclick="showWishlistModal()">❤️ My Wishlist</button>
+        </div>
+
+        <!-- CATEGORY CHIPS -->
+        <div class="cat-row" id="cat-row">
+          <div class="cat-chip active" onclick="setCat('')" data-cat="">🏷️ All</div>
+          <div class="cat-chip" onclick="setCat('📚')" data-cat="📚">📚 Books</div>
+          <div class="cat-chip" onclick="setCat('💻')" data-cat="💻">💻 Electronics</div>
+          <div class="cat-chip" onclick="setCat('🎒')" data-cat="🎒">🎒 Stationery</div>
+          <div class="cat-chip" onclick="setCat('🧪')" data-cat="🧪">🧪 Lab</div>
+          <div class="cat-chip" onclick="setCat('🎮')" data-cat="🎮">🎮 Gaming</div>
+          <div class="cat-chip" onclick="setCat('👕')" data-cat="👕">👕 Clothing</div>
+          <div class="cat-chip" onclick="setCat('🛋️')" data-cat="🛋️">🛋️ Furniture</div>
+        </div>
+
+        <div class="search-bar-wrap">
+          <div class="search-field">
+            <span class="search-ico">🔍</span>
+            <input type="text" id="search-input" placeholder="Search products, sellers…" oninput="renderProducts()"/>
+          </div>
+          <select id="sort-order" onchange="renderProducts()">
+            <option value="newest">Newest First</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="alpha">A → Z</option>
+          </select>
+        </div>
+
+        <div class="products-grid" id="products-grid"></div>
+      </main>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand-name">📚 StudySwap</div>
+          <p>India's student-first marketplace. Buy, sell and connect with students across campuses.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Marketplace</h4>
+          <a onclick="setCat('📚');renderProducts()">Books & Notes</a>
+          <a onclick="setCat('💻');renderProducts()">Electronics</a>
+          <a onclick="setCat('🎮');renderProducts()">Gaming</a>
+          <a onclick="setCat('🎒');renderProducts()">Stationery</a>
+        </div>
+        <div class="footer-col">
+          <h4>Account</h4>
+          <a onclick="showPage('signup')">Sign Up Free</a>
+          <a onclick="showPage('login')">Log In</a>
+          <a onclick="showPage('messages')">Messages</a>
+        </div>
+        <div class="footer-col">
+          <h4>Help</h4>
+          <a onclick="showToast('📧','support@studyswap.in')">Contact Support</a>
+          <a onclick="showToast('📄','Terms coming soon')">Terms of Service</a>
+          <a onclick="showToast('🔒','Privacy policy coming soon')">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 StudySwap. Made with ❤️ for students.</span>
+        <span>🇮🇳 Made in India</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     LOGIN PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-left-content">
+        <h2>Welcome back to<br/><em>StudySwap</em></h2>
+        <p>Your campus marketplace for buying and selling everything from textbooks to gadgets.</p>
+        <div class="auth-left-features">
+          <div class="auth-feature"><div class="feat-icon">🛒</div><div class="feat-text"><strong>Instant Listings</strong>Post products in under 60 seconds</div></div>
+          <div class="auth-feature"><div class="feat-icon">💬</div><div class="feat-text"><strong>Direct Messaging</strong>Chat with buyers & sellers safely</div></div>
+          <div class="auth-feature"><div class="feat-icon">❤️</div><div class="feat-text"><strong>Wishlist</strong>Save items you love for later</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="auth-logo-sm"><div class="auth-logo-sm-icon">📚</div>StudySwap</div>
+        <h2 class="auth-h2">Log In</h2>
+        <p class="auth-sub">Welcome back! Enter your details below.</p>
+        <div class="auth-form">
+          <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-ico-wrap">
+              <span class="input-ico">📧</span>
+              <input type="email" id="login-email" placeholder="you@college.edu"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="input-ico-wrap">
+              <span class="input-ico">🔒</span>
+              <input type="password" id="login-password" placeholder="Your password" style="padding-right:3rem"/>
+              <button class="toggle-pw" onclick="togglePw('login-password',this)">👁️</button>
+            </div>
+          </div>
+          <div class="remember-row">
+            <label><input type="checkbox" id="remember"/> Remember me</label>
+            <span class="auth-link" onclick="showToast('📧','Password reset coming soon!')">Forgot password?</span>
+          </div>
+          <div id="login-alert"></div>
+          <button class="btn btn-primary btn-full" style="padding:.9rem" onclick="handleLogin()">Log In →</button>
+          <div class="divider">or</div>
+          <button class="google-btn" onclick="handleGoogleSignIn()">
+            <svg class="google-logo" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            Continue with Google
+          </button>
+        </div>
+        <div class="auth-switch">New to StudySwap? <span class="auth-link" onclick="showPage('signup')">Create a free account</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SIGNUP PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-signup">
+  <div class="auth-wrap">
+    <div class="auth-left" style="background:linear-gradient(145deg,#0d1a10,#121f13)">
+      <div class="auth-left-content">
+        <h2>Join <em style="background:var(--grad3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:normal">thousands</em> of<br/>student traders</h2>
+        <p>Free to join. List in seconds. Connect with students from your own campus.</p>
+        <div class="auth-left-features">
+          <div class="auth-feature"><div class="feat-icon">🆓</div><div class="feat-text"><strong>100% Free</strong>No commissions, no hidden fees</div></div>
+          <div class="auth-feature"><div class="feat-icon">📍</div><div class="feat-text"><strong>Campus-focused</strong>Find buyers right on your campus</div></div>
+          <div class="auth-feature"><div class="feat-icon">⚡</div><div class="feat-text"><strong>Sell fast</strong>Most items sell within 24 hours</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="auth-logo-sm"><div class="auth-logo-sm-icon">📚</div>StudySwap</div>
+        <h2 class="auth-h2">Create Account</h2>
+        <p class="auth-sub">Start buying and selling in minutes.</p>
+        <div class="auth-form">
+          <button class="google-btn" onclick="handleGoogleSignIn()">
+            <svg class="google-logo" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            Sign up with Google
+          </button>
+          <div class="divider">or sign up with email</div>
+          <div class="form-row">
+            <div class="form-group"><label>First Name *</label><input type="text" id="first-name" placeholder="Priya"/></div>
+            <div class="form-group"><label>Last Name *</label><input type="text" id="last-name" placeholder="Sharma"/></div>
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <div class="input-ico-wrap"><span class="input-ico">📧</span><input type="email" id="signup-email" placeholder="you@college.edu"/></div>
+          </div>
+          <div class="form-group">
+            <label>College / University</label>
+            <input type="text" id="signup-college" placeholder="e.g. IIT Delhi, Delhi University"/>
+          </div>
+          <div class="form-group">
+            <label>Password *</label>
+            <div class="input-ico-wrap">
+              <span class="input-ico">🔒</span>
+              <input type="password" id="signup-password" placeholder="Min. 6 characters" oninput="checkStrength(this.value)" style="padding-right:3rem"/>
+              <button class="toggle-pw" onclick="togglePw('signup-password',this)">👁️</button>
+            </div>
+            <div class="pw-strength">
+              <div class="str-bar"><div class="str-fill" id="str-fill"></div></div>
+              <div class="str-lbl" id="str-lbl">Enter a password</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password *</label>
+            <div class="input-ico-wrap">
+              <span class="input-ico">🔒</span>
+              <input type="password" id="confirm-password" placeholder="Repeat password" style="padding-right:3rem"/>
+              <button class="toggle-pw" onclick="togglePw('confirm-password',this)">👁️</button>
+            </div>
+          </div>
+          <div class="terms-row">
+            <input type="checkbox" id="terms"/>
+            <span>I agree to the <span class="auth-link">Terms of Service</span> and <span class="auth-link">Privacy Policy</span></span>
+          </div>
+          <div id="signup-alert"></div>
+          <button class="btn btn-primary btn-full" style="padding:.9rem" onclick="handleSignup()">Create Free Account →</button>
+        </div>
+        <div class="auth-switch">Already have an account? <span class="auth-link" onclick="showPage('login')">Log in</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     MESSAGES PAGE
+══════════════════════════════════ -->
+<div class="page" id="page-messages">
+  <div class="messages-layout">
+    <div class="msg-sidebar">
+      <div class="msg-sidebar-header">
+        <h3>💬 Messages</h3>
+        <button class="btn btn-ghost btn-sm" onclick="showPage('home')">← Back</button>
+      </div>
+      <div class="msg-list" id="msg-list">
+        <div style="padding:2rem;text-align:center;color:var(--muted2);font-size:.85rem">
+          <div style="font-size:2rem;margin-bottom:.75rem">💬</div>
+          No conversations yet.<br/>Contact a seller to start chatting!
+        </div>
+      </div>
+    </div>
+    <div class="msg-main" id="msg-main">
+      <div class="msg-empty">
+        <div class="msg-empty-icon">💬</div>
+        <h3 style="font-weight:700;margin-bottom:.5rem">Select a conversation</h3>
+        <p style="font-size:.85rem">Choose a chat from the left or contact a seller from a product listing.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PRODUCT DETAIL MODAL ═══════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ═══════ WISHLIST MODAL ═══════ -->
+<div class="modal-overlay" id="wish-overlay" onclick="closeWish(event)">
+  <div class="modal" id="wish-modal">
+    <div class="modal-body">
+      <div class="modal-header">
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.2rem;font-weight:800">❤️ My Wishlist</h3>
+        <button class="modal-close" onclick="document.getElementById('wish-overlay').classList.remove('open')">✕</button>
+      </div>
+      <div id="wish-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ CONTACT MODAL ═══════ -->
+<div class="modal-overlay" id="contact-overlay" onclick="closeContact(event)">
+  <div class="modal" id="contact-modal" style="max-width:460px">
+    <div class="modal-body">
+      <div class="modal-header">
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;font-weight:800">Contact Seller</h3>
+        <button class="modal-close" onclick="document.getElementById('contact-overlay').classList.remove('open')">✕</button>
+      </div>
+      <div id="contact-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon">✅</span><span id="toast-msg"></span></div>
+
+<script>
+// ══════════════════════════════════════
+// DATA HELPERS
+// ══════════════════════════════════════
+const SK = 'studyswap_v2';
+const MK = 'studyswap_msgs';
+const WK = 'studyswap_wish';
+const USK = 'studyswap_users';
+const CUK = 'studyswap_user';
+
+const getProds = () => JSON.parse(localStorage.getItem(SK)||'[]');
+const saveProds = d => localStorage.setItem(SK, JSON.stringify(d));
+const getMsgs  = () => JSON.parse(localStorage.getItem(MK)||'{}');
+const saveMsgs = d => localStorage.setItem(MK, JSON.stringify(d));
+const getWish  = () => JSON.parse(localStorage.getItem(WK)||'[]');
+const saveWish = d => localStorage.setItem(WK, JSON.stringify(d));
+const getUsers = () => JSON.parse(localStorage.getItem(USK)||'[]');
+const getCU    = () => JSON.parse(localStorage.getItem(CUK)||'null');
+
+// ══════════════════════════════════════
+// PALETTE
+// ══════════════════════════════════════
+const PAL = ['#ff6b35','#6c63ff','#00d4aa','#ffbe0b','#ff4757','#a855f7','#0099ff','#ff7eb3'];
+function colFor(s){let h=0;for(const c of String(s))h=c.charCodeAt(0)+((h<<5)-h);return PAL[Math.abs(h)%PAL.length]}
+function initials(n){return String(n).trim().split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'?'}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function fmtPrice(p){return '₹'+Number(p).toLocaleString('en-IN')}
+function fmtDate(d){try{return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}catch{return d}}
+
+// ══════════════════════════════════════
+// PAGE ROUTER
+// ══════════════════════════════════════
+let activePage = 'home';
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  activePage = p;
+  // nav highlights
+  ['home','messages'].forEach(id=>{
+    const el = document.getElementById('nb-'+id);
+    if(el) el.classList.toggle('active', id===p);
+  });
+  window.scrollTo(0,0);
+  if(p==='home'){renderProducts();updateStats();updateNavForUser()}
+  if(p==='messages'){renderMsgList()}
+  // clear alerts
+  ['form-alert','login-alert','signup-alert'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=''});
+}
+
+// ══════════════════════════════════════
+// ACTIVE CATEGORY
+// ══════════════════════════════════════
+let activeCat = '';
+function setCat(cat){
+  activeCat = cat;
+  document.querySelectorAll('.cat-chip').forEach(c=>{
+    c.classList.toggle('active', c.dataset.cat===cat);
+  });
+  renderProducts();
+}
+
+// ══════════════════════════════════════
+// IMAGE UPLOAD (base64)
+// ══════════════════════════════════════
+let uploadedImages = [];
+function handleImgUpload(e){
+  const files = Array.from(e.target.files).slice(0,3);
+  uploadedImages = [];
+  const preview = document.getElementById('upload-preview');
+  const hint = document.getElementById('upload-hint');
+  preview.innerHTML = '';
+  if(!files.length){hint.style.display='block';return;}
+  hint.style.display='none';
+  files.forEach(file=>{
+    if(file.size > 2*1024*1024){showToast('⚠️','Image too large (max 2MB)');return;}
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedImages.push(ev.target.result);
+      const img = document.createElement('img');
+      img.src = ev.target.result;
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ══════════════════════════════════════
+// ADD PRODUCT
+// ══════════════════════════════════════
+function addProduct(){
+  const name    = document.getElementById('prod-name').value.trim();
+  const desc    = document.getElementById('prod-desc').value.trim();
+  const price   = parseFloat(document.getElementById('prod-price').value);
+  const seller  = document.getElementById('prod-seller').value.trim();
+  const contact = document.getElementById('prod-contact').value.trim();
+  const cat     = document.getElementById('prod-category').value;
+  const cond    = document.getElementById('prod-condition').value;
+  const alertEl = document.getElementById('form-alert');
+
+  if(!name||!desc||isNaN(price)||!seller||!contact){
+    alertEl.innerHTML='<div class="alert alert-error">⚠️ Please fill all required fields including contact.</div>';return;
+  }
+  if(price<0){alertEl.innerHTML='<div class="alert alert-error">⚠️ Price cannot be negative.</div>';return;}
+
+  alertEl.innerHTML='';
+  const prods = getProds();
+  prods.unshift({
+    id:Date.now(),name,desc,price,seller,contact,cat,cond,
+    images:[...uploadedImages],
+    date:Date.now(),
+    views:0,
+  });
+  saveProds(prods);
+  ['prod-name','prod-desc','prod-price','prod-contact'].forEach(id=>document.getElementById(id).value='');
+  uploadedImages=[];
+  document.getElementById('upload-preview').innerHTML='';
+  document.getElementById('upload-hint').style.display='block';
+  document.getElementById('img-input').value='';
+  renderProducts();updateStats();
+  showToast('🚀',`"${name}" is now live!`);
+}
+
+// ══════════════════════════════════════
+// RENDER PRODUCTS
+// ══════════════════════════════════════
+function renderProducts(){
+  const grid = document.getElementById('products-grid');
+  if(!grid) return;
+  const search = (document.getElementById('search-input')?.value||'').toLowerCase();
+  const sort   = document.getElementById('sort-order')?.value||'newest';
+  let prods    = getProds();
+  if(search) prods=prods.filter(p=>p.name.toLowerCase().includes(search)||p.desc.toLowerCase().includes(search)||p.seller.toLowerCase().includes(search));
+  if(activeCat) prods=prods.filter(p=>p.cat===activeCat);
+  if(sort==='price-asc')  prods.sort((a,b)=>a.price-b.price);
+  if(sort==='price-desc') prods.sort((a,b)=>b.price-a.price);
+  if(sort==='alpha')      prods.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort==='newest')     prods.sort((a,b)=>b.id-a.id);
+
+  const el = document.getElementById('listing-count');
+  if(el) el.textContent='('+prods.length+')';
+
+  if(!prods.length){
+    grid.innerHTML=`<div class="empty-state"><div class="empty-icon">🛍️</div><h3>No listings yet</h3><p>Be the first to post a product!</p></div>`;
+    return;
+  }
+
+  const wish = getWish();
+  grid.innerHTML = prods.map(p=>{
+    const col   = colFor(p.seller);
+    const wished= wish.includes(p.id);
+    const thumb = p.images&&p.images[0]
+      ? `<img class="p-card-img" src="${p.images[0]}" alt="${esc(p.name)}" loading="lazy"/>`
+      : `<div class="p-card-img-ph" style="background:linear-gradient(135deg,${col}25,${col}10)">${p.cat||'📦'}</div>`;
+    const condColor = p.cond==='Like New'?'teal':p.cond==='Good'?'purple':p.cond==='Fair'?'yellow':'red';
+    return `
+    <div class="p-card" onclick="openModal(${p.id})">
+      ${thumb}
+      <div class="p-card-wish ${wished?'wished':''}" onclick="event.stopPropagation();toggleWish(${p.id})" title="Add to wishlist">${wished?'❤️':'🤍'}</div>
+      <div class="p-card-badge"><span class="badge badge-${condColor}">${p.cond||'Used'}</span></div>
+      <div class="p-body">
+        <div class="p-title">${esc(p.name)}</div>
+        <div class="p-desc">${esc(p.desc)}</div>
+        <div class="p-seller">
+          <span class="seller-av" style="background:${col}">${initials(p.seller)}</span>
+          ${esc(p.seller)} · ${fmtDate(p.date)}
+        </div>
+      </div>
+      <div class="p-footer">
+        <div class="p-price">${fmtPrice(p.price)}</div>
+        <span class="badge badge-purple">${p.cat||'📦'}</span>
+      </div>
+      <div class="p-actions" onclick="event.stopPropagation()">
+        <button class="btn btn-secondary" onclick="openModal(${p.id})">View</button>
+        <button class="btn btn-green" onclick="openContact(${p.id})">💬 Contact</button>
+        <button class="btn btn-danger" onclick="deleteProduct(${p.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// STATS
+// ══════════════════════════════════════
+function updateStats(){
+  const p = getProds();
+  const msgs = getMsgs();
+  const msgCount = Object.values(msgs).reduce((s,m)=>s+(m.length||0),0);
+  ['s-listings','hero-stat-count'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=p.length});
+  const sel=document.getElementById('s-sellers');if(sel)sel.textContent=new Set(p.map(x=>x.seller?.toLowerCase())).size;
+  const avg=document.getElementById('s-avg');if(avg)avg.textContent=p.length?Math.round(p.reduce((s,x)=>s+x.price,0)/p.length).toLocaleString('en-IN'):'—';
+  const ms=document.getElementById('s-msgs');if(ms)ms.textContent=msgCount;
+}
+
+// ══════════════════════════════════════
+// WISHLIST
+// ══════════════════════════════════════
+function toggleWish(id){
+  let w = getWish();
+  const had = w.includes(id);
+  if(had) w=w.filter(x=>x!==id);
+  else w.push(id);
+  saveWish(w);
+  updateWishCount();
+  renderProducts();
+  showToast(had?'🤍':'❤️', had?'Removed from wishlist':'Added to wishlist!');
+}
+function updateWishCount(){
+  const w = getWish();
+  const el = document.getElementById('wish-count');
+  if(!el)return;
+  el.textContent=w.length;
+  el.classList.toggle('show',w.length>0);
+}
+function toggleWishlist(){showWishlistModal()}
+function showWishlistModal(){
+  const w=getWish();const prods=getProds().filter(p=>w.includes(p.id));
+  const content=document.getElementById('wish-content');
+  if(!prods.length){content.innerHTML='<p style="color:var(--muted2);text-align:center;padding:2rem 0">Your wishlist is empty! ❤️<br/>Tap the heart on any listing to save it.</p>';
+  }else{
+    content.innerHTML=`<div style="display:flex;flex-direction:column;gap:.75rem;margin-top:.5rem">${prods.map(p=>{
+      const col=colFor(p.seller);
+      const thumb=p.images&&p.images[0]?`<img src="${p.images[0]}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border);flex-shrink:0"/>`
+        :`<div style="width:56px;height:56px;border-radius:10px;background:${col}20;display:grid;place-items:center;font-size:1.5rem;flex-shrink:0;border:1px solid var(--border)">${p.cat}</div>`;
+      return `<div style="display:flex;gap:1rem;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:.9rem">
+        ${thumb}
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
+          <div style="font-size:.82rem;color:var(--muted2)">${esc(p.seller)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-weight:800;font-size:1rem;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${fmtPrice(p.price)}</div>
+          <button class="btn btn-danger" style="font-size:.72rem;padding:.3rem .7rem;margin-top:.35rem" onclick="toggleWish(${p.id});showWishlistModal()">Remove</button>
+        </div>
+      </div>`;}).join('')}</div>`;
+  }
+  document.getElementById('wish-overlay').classList.add('open');
+}
+function closeWish(e){if(e.target===document.getElementById('wish-overlay'))document.getElementById('wish-overlay').classList.remove('open')}
+
+// ══════════════════════════════════════
+// PRODUCT MODAL
+// ══════════════════════════════════════
+function openModal(id){
+  const p=getProds().find(x=>x.id===id);if(!p)return;
+  // increment view
+  const prods=getProds();const idx=prods.findIndex(x=>x.id===id);
+  if(idx>-1){prods[idx].views=(prods[idx].views||0)+1;saveProds(prods);}
+  const col=colFor(p.seller);
+  const wish=getWish();const wished=wish.includes(p.id);
+  let imgHtml='';
+  if(p.images&&p.images.length){
+    if(p.images.length===1){
+      imgHtml=`<img class="modal-img" src="${p.images[0]}" alt="${esc(p.name)}"/>`;
+    }else{
+      imgHtml=`<div style="display:grid;grid-template-columns:${p.images.length===2?'1fr 1fr':'2fr 1fr'};gap:4px;border-radius:24px 24px 0 0;overflow:hidden">
+        ${p.images.map((img,i)=>`<img src="${img}" style="width:100%;height:${p.images.length===2?'220px':i===0?'220px':'108px'};object-fit:cover;${i===0&&p.images.length>1?'grid-row:span 2':''}" alt=""/>`).join('')}
+      </div>`;
+    }
+  }else{
+    imgHtml=`<div class="modal-img-placeholder" style="background:linear-gradient(135deg,${col}25,${col}10)">${p.cat||'📦'}</div>`;
+  }
+  const condColor=p.cond==='Like New'?'teal':p.cond==='Good'?'purple':p.cond==='Fair'?'yellow':'red';
+  document.getElementById('modal-content').innerHTML=`
+    ${imgHtml}
+    <div class="modal-body">
+      <div class="modal-header">
+        <div class="modal-title-block">
+          <div class="modal-title">${esc(p.name)}</div>
+          <div class="modal-price-big">${fmtPrice(p.price)}</div>
+        </div>
+        <button class="modal-close" onclick="closeModalDirect()">✕</button>
+      </div>
+      <div class="modal-meta">
+        <span class="badge badge-${condColor}">✅ ${p.cond||'Used'}</span>
+        <span class="badge badge-purple">${p.cat}</span>
+        <span class="badge" style="background:rgba(255,255,255,.05);color:var(--muted2)">📅 ${fmtDate(p.date)}</span>
+        <span class="badge" style="background:rgba(255,255,255,.05);color:var(--muted2)">👁️ ${p.views||1} views</span>
+      </div>
+      <div class="modal-desc">${esc(p.desc)}</div>
+      <div class="seller-card">
+        <div class="seller-avatar-lg" style="background:${col}">${initials(p.seller)}</div>
+        <div>
+          <div class="seller-info-name">${esc(p.seller)}</div>
+          <div class="seller-info-meta">📍 Student Seller · Listed ${fmtDate(p.date)}</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="closeModalDirect();openContact(${p.id})">💬 Contact Seller</button>
+        <button class="btn btn-secondary" onclick="openMsgFromProduct(${p.id})" style="flex:1">📨 Message</button>
+        <button class="btn ${wished?'btn-danger':'btn-ghost'}" onclick="toggleWish(${p.id});openModal(${p.id})">${wished?'❤️':'🤍'}</button>
+        <button class="btn btn-danger" onclick="deleteProduct(${p.id})">🗑</button>
+      </div>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalDirect()}
+function closeModalDirect(){document.getElementById('modal-overlay').classList.remove('open')}
+
+// ══════════════════════════════════════
+// CONTACT MODAL
+// ══════════════════════════════════════
+function openContact(id){
+  const p=getProds().find(x=>x.id===id);if(!p)return;
+  const col=colFor(p.seller);
+  const isPhone=/^\d{10}$/.test(p.contact?.replace(/\s/g,''));
+  const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contact||'');
+  document.getElementById('contact-content').innerHTML=`
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1rem;margin-bottom:1.25rem;display:flex;gap:.85rem;align-items:center">
+      <div style="width:44px;height:44px;border-radius:10px;background:${col}20;display:grid;place-items:center;font-size:1.3rem;flex-shrink:0">${p.cat}</div>
+      <div>
+        <div style="font-weight:700;font-size:.9rem">${esc(p.name)}</div>
+        <div style="font-size:1rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${fmtPrice(p.price)}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.25rem">
+      <div style="font-size:.78rem;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:.6rem">Seller Contact</div>
+      <div style="display:flex;align-items:center;gap:.75rem;background:var(--surface3);border:1px solid var(--border2);border-radius:12px;padding:.9rem 1rem">
+        <span style="font-size:1.3rem">${isPhone?'📱':isEmail?'📧':'💬'}</span>
+        <div>
+          <div style="font-weight:700">${esc(p.seller)}</div>
+          <div style="font-size:.85rem;color:var(--muted2)">${esc(p.contact||'Not provided')}</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.65rem">
+      ${isPhone?`<a href="https://wa.me/91${p.contact.replace(/\D/g,'')}" target="_blank" class="btn btn-green btn-full">🟢 Chat on WhatsApp</a>`:''}
+      ${isPhone?`<a href="tel:${p.contact}" class="btn btn-secondary btn-full">📞 Call Seller</a>`:''}
+      ${isEmail?`<a href="mailto:${p.contact}?subject=Interested in ${encodeURIComponent(p.name)}&body=Hi ${encodeURIComponent(p.seller)}, I'm interested in your listing '${encodeURIComponent(p.name)}' for ${p.price}. Is it still available?" class="btn btn-primary btn-full">📧 Send Email</a>`:''}
+      <button class="btn btn-secondary btn-full" onclick="openMsgFromProduct(${p.id});document.getElementById('contact-overlay').classList.remove('open')">💬 In-App Message</button>
+      <button class="btn btn-ghost btn-full" onclick="copyToClipboard('${esc(p.contact||'')}')">📋 Copy Contact</button>
+    </div>
+    <div class="alert alert-info" style="margin-top:1rem;font-size:.8rem">💡 Always meet in a safe public place. Never share financial details.</div>`;
+  document.getElementById('contact-overlay').classList.add('open');
+}
+function closeContact(e){if(e.target===document.getElementById('contact-overlay'))document.getElementById('contact-overlay').classList.remove('open')}
+function copyToClipboard(txt){
+  navigator.clipboard.writeText(txt).then(()=>showToast('📋','Contact copied!')).catch(()=>showToast('❌','Could not copy'));
+}
+
+// ══════════════════════════════════════
+// MESSAGING
+// ══════════════════════════════════════
+let activeThread = null;
+function openMsgFromProduct(id){
+  const p=getProds().find(x=>x.id===id);if(!p)return;
+  const cu=getCU();
+  const senderName=cu?cu.name:'Guest';
+  const threadId='prod_'+id+'_'+p.seller.replace(/\s/g,'_');
+  // Create thread if needed
+  const msgs=getMsgs();
+  if(!msgs[threadId]){
+    msgs[threadId]={
+      productId:id,productName:p.name,productCat:p.cat,productPrice:p.price,
+      productImg:(p.images&&p.images[0])||null,
+      sellerName:p.seller,buyerName:senderName,
+      messages:[{
+        from:'system',text:`You're chatting about: ${p.name} — ${fmtPrice(p.price)}`,time:Date.now()
+      }]
+    };
+    saveMsgs(msgs);
+  }
+  activeThread=threadId;
+  showPage('messages');
+  renderMsgList();
+  openThread(threadId);
+}
+function renderMsgList(){
+  const msgs=getMsgs();
+  const list=document.getElementById('msg-list');
+  const threads=Object.entries(msgs);
+  if(!threads.length){
+    list.innerHTML=`<div style="padding:2rem;text-align:center;color:var(--muted2);font-size:.85rem"><div style="font-size:2rem;margin-bottom:.75rem">💬</div>No conversations yet.</div>`;
+    return;
+  }
+  list.innerHTML=threads.map(([tid,t])=>{
+    const last=t.messages[t.messages.length-1];
+    const col=colFor(t.sellerName||'?');
+    const unread=t.unread?`<div class="thread-unread">${t.unread}</div>`:'';
+    return `<div class="msg-thread ${tid===activeThread?'active':''}" onclick="openThread('${tid}')">
+      <div class="thread-av" style="background:${col}">${initials(t.sellerName||'?')}</div>
+      <div class="thread-info">
+        <div class="thread-name">${esc(t.sellerName||'Seller')}</div>
+        <div class="thread-preview">${esc(t.productName||'Product')} · ${fmtPrice(t.productPrice||0)}</div>
+      </div>
+      <div class="thread-time">${fmtDate(last?.time||Date.now())}</div>
+      ${unread}
+    </div>`;
+  }).join('');
+}
+function openThread(tid){
+  activeThread=tid;
+  const msgs=getMsgs();
+  const t=msgs[tid];if(!t)return;
+  const cu=getCU();
+  const me=cu?cu.name:'Guest';
+  const col=colFor(t.sellerName||'?');
+  const thumbHtml=t.productImg
+    ?`<img class="msg-product-thumb" src="${t.productImg}"/>`
+    :`<div class="msg-product-thumb-ph">${t.productCat||'📦'}</div>`;
+
+  const main=document.getElementById('msg-main');
+  main.innerHTML=`
+    <div class="msg-main-header">
+      ${thumbHtml}
+      <div>
+        <div class="msg-main-title">${esc(t.productName||'Product')}</div>
+        <div class="msg-main-sub">${esc(t.sellerName||'Seller')} · ${fmtPrice(t.productPrice||0)}</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:.5rem">
+        <button class="btn btn-green btn-sm" onclick="openContact(${t.productId})">Contact Info</button>
+      </div>
+    </div>
+    <div class="msg-chat" id="msg-chat">
+      ${t.messages.map(m=>{
+        if(m.from==='system')return `<div style="text-align:center;font-size:.75rem;color:var(--muted2);padding:.5rem 1rem;background:var(--surface2);border-radius:100px;align-self:center">${esc(m.text)}</div>`;
+        const isMe=m.from===me;
+        const c=colFor(m.from);
+        return `<div class="msg-bubble-wrap ${isMe?'me':''}">
+          <div class="bubble-av" style="background:${c}">${initials(m.from)}</div>
+          <div>
+            <div class="bubble ${isMe?'me':'them'}">${esc(m.text)}</div>
+            <div class="bubble-time">${fmtDate(m.time)}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="msg-input-area">
+      <textarea id="msg-input" placeholder="Type a message…" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg('${tid}')}"></textarea>
+      <button class="msg-send-btn" onclick="sendMsg('${tid}')">➤</button>
+    </div>`;
+  // scroll to bottom
+  setTimeout(()=>{const c=document.getElementById('msg-chat');if(c)c.scrollTop=c.scrollHeight},50);
+  renderMsgList();
+}
+function sendMsg(tid){
+  const inp=document.getElementById('msg-input');if(!inp)return;
+  const text=inp.value.trim();if(!text)return;
+  const cu=getCU();
+  const me=cu?cu.name:'Guest';
+  const msgs=getMsgs();
+  if(!msgs[tid])return;
+  msgs[tid].messages.push({from:me,text,time:Date.now()});
+  saveMsgs(msgs);
+  inp.value='';
+  openThread(tid);
+  updateStats();
+  showToast('📨','Message sent!');
+}
+
+// ══════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════
+function deleteProduct(id){
+  if(!confirm('Remove this listing?'))return;
+  saveProds(getProds().filter(p=>p.id!==id));
+  renderProducts();updateStats();closeModalDirect();
+  showToast('🗑️','Listing removed.');
+}
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function updateNavForUser(){
+  const cu=getCU();
+  const nr=document.getElementById('nav-right');
+  if(!nr)return;
+  if(cu){
+    const col=colFor(cu.name);
+    nr.innerHTML=`
+      <div class="nav-pill" onclick="toggleWishlist()" style="position:relative">❤️ Wishlist<div class="wishlist-count" id="wish-count">0</div></div>
+      <button class="nav-btn" onclick="showPage('messages')">💬</button>
+      <div class="nav-pill" style="gap:.5rem">
+        <span style="width:24px;height:24px;border-radius:50%;background:${col};display:grid;place-items:center;font-size:.6rem;font-weight:800;color:var(--bg)">${initials(cu.name)}</span>
+        ${esc(cu.name.split(' ')[0])}
+      </div>
+      <button class="nav-pill" onclick="logout()">Log Out</button>`;
+  }else{
+    nr.innerHTML=`
+      <div class="nav-pill" onclick="toggleWishlist()" style="position:relative">❤️ Wishlist<div class="wishlist-count" id="wish-count">0</div></div>
+      <button class="nav-pill" onclick="showPage('login')">Log In</button>
+      <button class="nav-pill cta" onclick="showPage('signup')">Sign Up Free</button>`;
+  }
+  updateWishCount();
+}
+function logout(){
+  localStorage.removeItem(CUK);
+  updateNavForUser();
+  showToast('👋','Logged out. See you soon!');
+}
+
+// ══════════════════════════════════════
+// GOOGLE SIGN IN (simulated)
+// ══════════════════════════════════════
+const GOOGLE_ACCOUNTS=[
+  {name:'Priya Sharma',email:'priya.sharma@gmail.com'},
+  {name:'Rahul Verma',email:'rahul.verma@gmail.com'},
+  {name:'Ananya Singh',email:'ananya.singh@gmail.com'},
+  {name:'Arjun Mehta',email:'arjun.mehta@gmail.com'},
+];
+function handleGoogleSignIn(){
+  // Simulate Google OAuth popup
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:grid;place-items:center;backdrop-filter:blur(8px)';
+  const rnd=GOOGLE_ACCOUNTS[Math.floor(Math.random()*GOOGLE_ACCOUNTS.length)];
+  overlay.innerHTML=`
+    <div style="background:#fff;border-radius:20px;padding:2rem;width:min(380px,90vw);text-align:center;font-family:sans-serif;animation:modalIn .25s ease">
+      <div style="margin-bottom:1rem">
+        <svg width="40" height="40" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      </div>
+      <div style="font-size:1rem;font-weight:700;color:#202124;margin-bottom:.25rem">Sign in with Google</div>
+      <div style="font-size:.83rem;color:#5f6368;margin-bottom:1.5rem">to continue to StudySwap</div>
+      <div style="background:#f8f9fa;border:1px solid #dadce0;border-radius:12px;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.75rem;cursor:pointer;margin-bottom:1rem;text-align:left" onclick="completeGoogleSignIn('${rnd.name}','${rnd.email}',this.closest('.google-popup'))">
+        <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#4285F4,#34A853);display:grid;place-items:center;font-size:.85rem;font-weight:700;color:#fff;flex-shrink:0">${initials(rnd.name)}</div>
+        <div>
+          <div style="font-size:.9rem;font-weight:600;color:#202124">${rnd.name}</div>
+          <div style="font-size:.78rem;color:#5f6368">${rnd.email}</div>
+        </div>
+        <div style="margin-left:auto;font-size:.8rem;color:#4285F4">✓</div>
+      </div>
+      <button onclick="this.closest('div[style]').remove()" style="font-size:.82rem;color:#5f6368;background:none;border:none;cursor:pointer;padding:.5rem 1rem">Cancel</button>
+      <div style="font-size:.72rem;color:#9aa0a6;margin-top:1rem">This is a demo simulation. No real Google data is used.</div>
+    </div>`;
+  overlay.classList.add('google-popup');
+  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
+  document.body.appendChild(overlay);
+}
+function completeGoogleSignIn(name,email,popup){
+  if(popup)popup.remove();
+  const users=getUsers();
+  if(!users.find(u=>u.email===email)){
+    users.push({name,email,provider:'google',joined:Date.now()});
+    localStorage.setItem(USK,JSON.stringify(users));
+  }
+  localStorage.setItem(CUK,JSON.stringify({name,email}));
+  document.getElementById('prod-seller').value=name;
+  updateNavForUser();
+  showPage('home');
+  showToast('🎉',`Welcome, ${name.split(' ')[0]}!`);
+}
+
+function handleLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pw=document.getElementById('login-password').value;
+  const alertEl=document.getElementById('login-alert');
+  if(!email||!pw){alertEl.innerHTML='<div class="alert alert-error">⚠️ Please enter email and password.</div>';return;}
+  const users=getUsers();
+  const user=users.find(u=>u.email.toLowerCase()===email.toLowerCase()&&u.password===pw);
+  if(!user){alertEl.innerHTML='<div class="alert alert-error">❌ Wrong email or password.</div>';return;}
+  localStorage.setItem(CUK,JSON.stringify({name:user.name,email:user.email}));
+  alertEl.innerHTML='<div class="alert alert-success">✅ Welcome back! Redirecting…</div>';
+  setTimeout(()=>showPage('home'),1000);
+}
+
+function handleSignup(){
+  const first=document.getElementById('first-name').value.trim();
+  const last=document.getElementById('last-name').value.trim();
+  const email=document.getElementById('signup-email').value.trim();
+  const college=document.getElementById('signup-college').value.trim();
+  const pw=document.getElementById('signup-password').value;
+  const confirm=document.getElementById('confirm-password').value;
+  const terms=document.getElementById('terms').checked;
+  const alertEl=document.getElementById('signup-alert');
+  if(!first||!last||!email||!pw||!confirm){alertEl.innerHTML='<div class="alert alert-error">⚠️ Please fill all required fields.</div>';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alertEl.innerHTML='<div class="alert alert-error">⚠️ Invalid email address.</div>';return;}
+  if(pw.length<6){alertEl.innerHTML='<div class="alert alert-error">⚠️ Password must be at least 6 characters.</div>';return;}
+  if(pw!==confirm){alertEl.innerHTML='<div class="alert alert-error">❌ Passwords do not match.</div>';return;}
+  if(!terms){alertEl.innerHTML='<div class="alert alert-error">⚠️ Please accept the Terms.</div>';return;}
+  const users=getUsers();
+  if(users.find(u=>u.email.toLowerCase()===email.toLowerCase())){alertEl.innerHTML='<div class="alert alert-error">⚠️ Email already registered.</div>';return;}
+  const name=`${first} ${last}`;
+  users.push({name,email,college,password:pw,joined:Date.now()});
+  localStorage.setItem(USK,JSON.stringify(users));
+  localStorage.setItem(CUK,JSON.stringify({name,email}));
+  alertEl.innerHTML=`<div class="alert alert-success">🎉 Welcome, ${esc(first)}! Setting up your marketplace…</div>`;
+  setTimeout(()=>showPage('home'),1200);
+}
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁️';}
+}
+function checkStrength(pw){
+  const fill=document.getElementById('str-fill'),lbl=document.getElementById('str-lbl');
+  if(!fill)return;
+  let s=0;
+  if(pw.length>=8)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;
+  const m=[{w:'0%',bg:'var(--danger)',t:'Too short'},{w:'25%',bg:'#ff7b5e',t:'Weak'},{w:'50%',bg:'#ffb347',t:'Fair'},{w:'75%',bg:'var(--accent2)',t:'Good'},{w:'100%',bg:'var(--accent3)',t:'Strong 💪'}];
+  const r=m[pw.length===0?0:s];
+  fill.style.width=r.w;fill.style.background=r.bg;lbl.style.color=r.bg;lbl.textContent=pw.length===0?'Enter a password':r.t;
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let tTimer;
+function showToast(icon,msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-icon').textContent=icon;
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(tTimer);
+  tTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ══════════════════════════════════════
+// SEED DATA (first time)
+// ══════════════════════════════════════
+function seedData(){
+  if(getProds().length>0)return;
+  const samples=[
+    {name:'HC Verma Physics Vol. 1 & 2',desc:'Excellent condition. Both volumes. Minimal pencil marks. Perfect for JEE prep.',price:280,seller:'Rahul Mehta',contact:'9876543210',cat:'📚',cond:'Like New',images:['https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=300&fit=crop']},
+    {name:'Dell Laptop 15" — i5 8th Gen',desc:'Works perfectly. 8GB RAM, 512GB SSD. Battery lasts 4hrs. Minor scratches on body.',price:22000,seller:'Ananya Singh',contact:'ananya@gmail.com',cat:'💻',cond:'Good',images:['https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=300&fit=crop']},
+    {name:'JEE Advanced PYQ Bundle (2015–2024)',desc:'Printed and bound. All subjects. With solutions. Never resold, directly from coaching.',price:350,seller:'Karthik R',contact:'karthik.r@college.edu',cat:'📚',cond:'Good',images:['https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=300&fit=crop']},
+    {name:'Casio FX-991ES Plus Scientific Calculator',desc:'Perfect working condition. All functions work. Comes with case.',price:450,seller:'Priya Sharma',contact:'9123456780',cat:'🎒',cond:'Like New',images:['https://images.unsplash.com/photo-1567057419565-4349c49d8a04?w=400&h=300&fit=crop']},
+    {name:'PlayStation 4 Slim — 1TB + 2 Controllers',desc:'Selling as upgrading to PS5. Console works great. Comes with 3 games: FIFA 22, GTA V, Spider-Man.',price:18000,seller:'Arjun Dev',contact:'arjundev99@gmail.com',cat:'🎮',cond:'Good',images:['https://images.unsplash.com/photo-1486401899868-0e435ed85128?w=400&h=300&fit=crop']},
+    {name:'Study Table + Chair Set (Wooden)',desc:'Compact study table with bookshelf and matching chair. 3 years old but solid build. Self-pickup from hostel.',price:2200,seller:'Meera P',contact:'9988776655',cat:'🛋️',cond:'Fair',images:['https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=400&h=300&fit=crop']},
+    {name:'Organic Chemistry — Morrison Boyd',desc:'Classic text for B.Sc Chemistry. Some highlighting in chapter 1-3, rest unmarked.',price:320,seller:'Vikram S',contact:'vikram.s@iitd.ac.in',cat:'📚',cond:'Good',images:['https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=300&fit=crop']},
+    {name:'JBL Earbuds True Wireless',desc:'JBL Tune 230 TWS. Original box included. Sound quality excellent. 6 months old.',price:1800,seller:'Sneha K',contact:'9765432109',cat:'💻',cond:'Like New',images:['https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=400&h=300&fit=crop']},
+  ];
+  const prods=samples.map((s,i)=>({...s,id:Date.now()-i*100000,date:Date.now()-i*86400000,views:Math.floor(Math.random()*50)+5}));
+  saveProds(prods);
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  seedData();
+  updateNavForUser();
+  renderProducts();
+  updateStats();
+  updateWishCount();
+});
+</script>
+</body>
+</html>
